@@ -1,10 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRepos } from './data/github.ts'
 import { deriveCategories, resolveActiveCategory } from './data/github-map.ts'
+import { deriveStats } from './data/stats.ts'
+import { profile } from './data/profile.ts'
 import { useSmoothMouse } from './hooks/useSmoothMouse.ts'
-import { Header } from './components/Header.tsx'
+import { Nav } from './components/Nav.tsx'
+import { Hero } from './components/Hero.tsx'
+import { StatsGrid } from './components/StatsGrid.tsx'
+import { SectionTitle } from './components/SectionTitle.tsx'
 import { FilterBar } from './components/FilterBar.tsx'
 import { RepoCard } from './components/RepoCard.tsx'
+import { EducationSection } from './components/EducationSection.tsx'
+import { ExperienceSection } from './components/ExperienceSection.tsx'
+import { SkillsSection } from './components/SkillsSection.tsx'
+import { AchievementsSection } from './components/AchievementsSection.tsx'
+import { ContactFooter } from './components/ContactFooter.tsx'
+import { CvView } from './components/CvView.tsx'
 
 /* ─── Spotlight ─── */
 function Spotlight() {
@@ -18,8 +29,8 @@ function Spotlight() {
         width: '100%',
         height: '100%',
         background: `radial-gradient(
-          circle 500px at ${pos.x * 100}% ${pos.y * 100}%,
-          rgba(56, 189, 248, 0.06),
+          circle 520px at ${pos.x * 100}% ${pos.y * 100}%,
+          rgba(167, 139, 250, 0.08),
           transparent 60%
         )`,
         transition: 'background 0.15s ease-out',
@@ -31,9 +42,8 @@ function Spotlight() {
 /* ─── Particles ─── */
 function Particles() {
   const items = useRef(
-    Array.from({ length: 28 }, (_, i) => {
-      const type: 'circle' | 'star' | 'shooting' =
-        i < 14 ? 'circle' : i < 22 ? 'star' : 'shooting'
+    Array.from({ length: 24 }, (_, i) => {
+      const type: 'circle' | 'star' = i < 16 ? 'circle' : 'star'
       return {
         id: i,
         type,
@@ -41,50 +51,34 @@ function Particles() {
         x: Math.random() * 100,
         y: Math.random() * 100,
         delay: Math.random() * 10,
-        duration: type === 'shooting' ? Math.random() * 4 + 3 : Math.random() * 6 + 5,
+        duration: Math.random() * 6 + 5,
         colors: [
-          'rgba(56,189,248,0.25)',
-          'rgba(167,139,250,0.25)',
-          'rgba(52,211,153,0.2)',
-          'rgba(251,113,133,0.18)',
-          'rgba(251,191,36,0.18)',
+          'rgba(167,139,250,0.28)',
+          'rgba(244,114,182,0.22)',
+          'rgba(251,146,60,0.2)',
+          'rgba(34,211,238,0.22)',
         ],
-        skew: type === 'shooting' ? Math.random() * 50 - 25 : 0,
       }
     }),
   ).current
 
   return (
     <>
-      {items.map(p =>
-        p.type === 'shooting' ? (
-          <div
-            key={p.id}
-            className="shooting-star"
-            style={{
-              left: `${p.x}%`,
-              top: `${p.y}%`,
-              animationDelay: `${p.delay}s`,
-              animationDuration: `${p.duration}s`,
-              transform: `rotate(${p.skew}deg)`,
-            }}
-          />
-        ) : (
-          <div
-            key={p.id}
-            className={p.type === 'star' ? 'star-particle' : 'particle'}
-            style={{
-              width: p.size,
-              height: p.size,
-              left: `${p.x}%`,
-              top: `${p.y}%`,
-              background: p.colors[p.id % p.colors.length],
-              animationDelay: `${p.delay}s`,
-              animationDuration: `${p.duration}s`,
-            }}
-          />
-        ),
-      )}
+      {items.map(p => (
+        <div
+          key={p.id}
+          className={p.type === 'star' ? 'star-particle' : 'particle'}
+          style={{
+            width: p.size,
+            height: p.size,
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            background: p.colors[p.id % p.colors.length],
+            animationDelay: `${p.delay}s`,
+            animationDuration: `${p.duration}s`,
+          }}
+        />
+      ))}
     </>
   )
 }
@@ -97,7 +91,7 @@ function Skeleton() {
         <div
           key={i}
           className="rounded-2xl h-20 animate-pulse"
-          style={{ background: 'rgba(255,255,255,0.035)' }}
+          style={{ background: 'rgba(255,255,255,.04)' }}
         />
       ))}
     </div>
@@ -105,13 +99,18 @@ function Skeleton() {
 }
 
 export default function App() {
-  const { data, profile, status, fromCache, error, refresh } = useRepos()
+  const { data, status, fromCache, error, refresh } = useRepos()
+  const [showCv, setShowCv] = useState(false)
   const [category, setCategory] = useState('all')
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  if (showCv) {
+    return <CvView onClose={() => setShowCv(false)} />
+  }
 
   const categories = deriveCategories(data)
   const active = resolveActiveCategory(categories, category)
@@ -121,75 +120,82 @@ export default function App() {
       : active === 'all'
         ? data
         : data.filter(repo => repo.language === active)
+  const stats = deriveStats(data)
 
   return (
-    <div className="animated-bg min-h-dvh safe-top safe-bottom overflow-x-hidden relative">
+    <div className="min-h-dvh overflow-x-hidden relative" style={{ background: '#09090f' }}>
       <Spotlight />
       <Particles />
 
       <div
-        className="max-w-md mx-auto px-5 py-10 relative z-10"
+        className="max-w-3xl mx-auto px-5 py-8 relative z-10"
         style={{ opacity: mounted ? 1 : 0, transition: 'opacity 0.8s ease' }}
       >
-        <Header profile={profile} total={data.length} />
+        <Nav onShowCv={() => setShowCv(true)} />
 
-        {status === 'loading' && data.length === 0 && <Skeleton />}
+        <Hero onShowCv={() => setShowCv(true)} />
 
-        {data.length > 0 && (
-          <>
-            <FilterBar categories={categories} active={active} onChange={setCategory} />
-            {filtered.length > 0 ? (
-              <div className="space-y-3">
-                {filtered.map((repo, i) => (
-                  <RepoCard key={repo.id} repo={repo} index={i} mounted={mounted} />
-                ))}
-              </div>
-            ) : (
-              <p className="text-center text-sm text-slate-500 py-8">
-                No hay repositorios para este filtro.
-              </p>
-            )}
-          </>
-        )}
+        <StatsGrid
+          stats={stats}
+          educationCount={profile.education.length}
+          achievementsCount={profile.achievements.length}
+        />
 
-        {status === 'ready' && data.length === 0 && (
-          <p className="text-center text-sm text-slate-500 py-10">
-            No hay repositorios para mostrar.
-          </p>
-        )}
+        <section id="proyectos" className="mb-12">
+          <SectionTitle label="Proyectos · automático desde GitHub" accent="#22d3ee" />
 
-        {(error || fromCache) && (
-          <div className="mt-5 flex flex-col items-center gap-2">
-            <p className="text-[11px] text-center text-slate-500">
-              {error
-                ? `No se pudo actualizar: ${error}. Mostrando datos guardados.`
-                : 'Datos guardados · actualizando en segundo plano…'}
+          {status === 'loading' && data.length === 0 && <Skeleton />}
+
+          {data.length > 0 && (
+            <>
+              <FilterBar
+                categories={categories}
+                active={active}
+                onChange={setCategory}
+              />
+              {filtered.length > 0 ? (
+                <div className="space-y-3">
+                  {filtered.map((repo, i) => (
+                    <RepoCard key={repo.id} repo={repo} index={i} mounted={mounted} />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center text-sm text-zinc-500 py-8">
+                  No hay repositorios para este filtro.
+                </p>
+              )}
+            </>
+          )}
+
+          {status === 'ready' && data.length === 0 && (
+            <p className="text-center text-sm text-zinc-500 py-8">
+              No hay repositorios para mostrar.
             </p>
-            <button
-              type="button"
-              onClick={refresh}
-              className="text-[11px] text-sky-400 border border-sky-400/25 rounded-full px-3 py-1 hover:bg-sky-400/10 transition-colors"
-            >
-              Actualizar
-            </button>
-          </div>
-        )}
+          )}
 
-        <footer
-          className="text-center mt-10 pb-2"
-          style={{
-            opacity: mounted ? 1 : 0,
-            transition: 'opacity 0.6s ease 0.7s',
-          }}
-        >
-          <p className="text-[11px] text-slate-700 font-medium tracking-wider uppercase flex items-center justify-center gap-1.5">
-            Hecho con
-            <span className="animated-heart text-[13px]" style={{ color: '#f43f5e' }}>
-              ❤️
-            </span>
-            · 2026
-          </p>
-        </footer>
+          {(error || fromCache) && (
+            <div className="mt-5 flex flex-col items-center gap-2">
+              <p className="text-[11px] text-center text-zinc-500">
+                {error
+                  ? `No se pudo actualizar: ${error}. Mostrando datos guardados.`
+                  : 'Datos guardados · actualizando en segundo plano…'}
+              </p>
+              <button
+                type="button"
+                onClick={refresh}
+                className="text-[11px] text-violet-300 border border-violet-400/25 rounded-full px-3 py-1 hover:bg-violet-400/10 transition-colors cursor-pointer"
+              >
+                Actualizar
+              </button>
+            </div>
+          )}
+        </section>
+
+        <EducationSection />
+        <ExperienceSection />
+        <SkillsSection />
+        <AchievementsSection />
+        <ContactFooter />
       </div>
 
       <style>{`
