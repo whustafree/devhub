@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
-/** Count-up animation */
+/** Count-up animation. Re-runs when target changes (data may arrive async). */
 export function useCountUp(target: number, duration = 1500): number {
   const [count, setCount] = useState(0)
-  const started = useRef(false)
+  const raf = useRef<number | null>(null)
 
   useEffect(() => {
-    if (started.current) return
-    started.current = true
-
     let startTime: number | null = null
 
     const tick = (time: number) => {
@@ -16,10 +13,13 @@ export function useCountUp(target: number, duration = 1500): number {
       const p = Math.min((time - startTime) / duration, 1)
       const eased = 1 - Math.pow(1 - p, 3)
       setCount(Math.floor(eased * target))
-      if (p < 1) requestAnimationFrame(tick)
+      if (p < 1) raf.current = requestAnimationFrame(tick)
     }
 
-    requestAnimationFrame(tick)
+    raf.current = requestAnimationFrame(tick)
+    return () => {
+      if (raf.current) cancelAnimationFrame(raf.current)
+    }
   }, [target, duration])
 
   return count
