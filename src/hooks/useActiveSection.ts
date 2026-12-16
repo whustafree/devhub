@@ -5,22 +5,24 @@ export function useActiveSection(ids: string[]): string {
   const key = ids.join('|')
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      entries => {
-        const visible = entries
-          .filter(entry => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        const id = visible[0]?.target.id
-        if (id) setActive(id)
-      },
-      { rootMargin: '-30% 0px -60% 0px', threshold: [0, 0.25, 0.5] },
-    )
-    const elements = key
-      .split('|')
-      .map(id => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null)
-    elements.forEach(el => observer.observe(el))
-    return () => observer.disconnect()
+    const idList = key.split('|')
+    const compute = () => {
+      const marker = window.innerHeight * 0.3
+      let current = idList[0] ?? ''
+      for (const id of idList) {
+        const el = document.getElementById(id)
+        if (!el) continue
+        if (el.getBoundingClientRect().top <= marker) current = id
+      }
+      setActive(current)
+    }
+    compute()
+    window.addEventListener('scroll', compute, { passive: true })
+    window.addEventListener('resize', compute)
+    return () => {
+      window.removeEventListener('scroll', compute)
+      window.removeEventListener('resize', compute)
+    }
   }, [key])
 
   return active

@@ -201,7 +201,9 @@ export default function App() {
             <div className="mt-5 flex flex-col items-center gap-2">
               <p className="text-[11px] text-center text-zinc-500">
                 {error
-                  ? `No se pudo actualizar: ${error}. Mostrando datos guardados.`
+                  ? data.length > 0
+                    ? `No se pudo actualizar: ${error}. Mostrando datos guardados.`
+                    : `No se pudieron cargar los repositorios: ${error}.`
                   : 'Datos guardados · actualizando en segundo plano…'}
               </p>
               <button
