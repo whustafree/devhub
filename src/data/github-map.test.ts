@@ -64,3 +64,7 @@ test('resolveActiveCategory descarta filtros que ya no existen', () => {
   assert.equal(resolveActiveCategory(['all', 'downloads'], 'TypeScript'), 'all')
   assert.equal(resolveActiveCategory(['all', 'downloads'], 'downloads'), 'downloads')
 })
+
+test('relativeTime con fecha inválida devuelve cadena vacía', () => {
+  assert.equal(relativeTime('no-es-fecha', Date.now()), '')
+})

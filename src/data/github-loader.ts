@@ -20,10 +20,15 @@ export interface LoadResult {
   profile: Profile | null
   fromCache: boolean
   error: string | null
+  warning: string | null
 }
 
 export interface LoaderDeps {
-  fetchAll: () => Promise<{ repos: RepoWithDownloads[]; profile: Profile }>
+  fetchAll: () => Promise<{
+    repos: RepoWithDownloads[]
+    profile: Profile
+    warning?: string | null
+  }>
   storage: KeyValueStorage
   now?: () => number
   onUpdate?: (result: LoadResult) => void
@@ -39,7 +44,18 @@ export function createCache(
         const raw = storage.getItem(CACHE_KEY)
         if (!raw) return null
         const parsed = JSON.parse(raw) as CachedData
-        if (!parsed || !Array.isArray(parsed.data) || typeof parsed.savedAt !== 'number') {
+        if (
+          !parsed ||
+          !Array.isArray(parsed.data) ||
+          typeof parsed.savedAt !== 'number' ||
+          !parsed.data.every(
+            (item: unknown) =>
+              !!item &&
+              typeof item === 'object' &&
+              typeof (item as { name?: unknown }).name === 'string' &&
+              Array.isArray((item as { downloads?: unknown }).downloads),
+          )
+        ) {
           return null
         }
         if (now() - parsed.savedAt > CACHE_TTL_MS) return null
@@ -62,12 +78,24 @@ export function createLoader(deps: LoaderDeps): { load(force?: boolean): Promise
   async function run(force: boolean): Promise<LoadResult> {
     const cached = cache.read()
     if (!force && cached) {
-      return { data: cached.data, profile: cached.profile, fromCache: true, error: null }
+      return {
+        data: cached.data,
+        profile: cached.profile,
+        fromCache: true,
+        error: null,
+        warning: null,
+      }
     }
     try {
-      const { repos, profile } = await deps.fetchAll()
+      const { repos, profile, warning } = await deps.fetchAll()
       cache.write({ savedAt: now(), data: repos, profile })
-      return { data: repos, profile, fromCache: false, error: null }
+      return {
+        data: repos,
+        profile,
+        fromCache: false,
+        error: null,
+        warning: warning ?? null,
+      }
     } catch (error) {
       if (cached) {
         return {
@@ -75,6 +103,7 @@ export function createLoader(deps: LoaderDeps): { load(force?: boolean): Promise
           profile: cached.profile,
           fromCache: true,
           error: error instanceof Error ? error.message : String(error),
+          warning: null,
         }
       }
       throw error
@@ -86,12 +115,13 @@ export function createLoader(deps: LoaderDeps): { load(force?: boolean): Promise
     const cached = cache.read()
     inFlight = deps
       .fetchAll()
-      .then(({ repos, profile }) => {
+      .then(({ repos, profile, warning }) => {
         const result: LoadResult = {
           data: repos,
           profile,
           fromCache: false,
           error: null,
+          warning: warning ?? null,
         }
         cache.write({ savedAt: now(), data: repos, profile })
         deps.onUpdate?.(result)
@@ -104,6 +134,7 @@ export function createLoader(deps: LoaderDeps): { load(force?: boolean): Promise
           profile: cached?.profile ?? null,
           fromCache: true,
           error: message,
+          warning: null,
         }
         deps.onUpdate?.(result)
         return result
@@ -124,6 +155,7 @@ export function createLoader(deps: LoaderDeps): { load(force?: boolean): Promise
             profile: cached.profile,
             fromCache: true,
             error: null,
+            warning: null,
           })
         }
       }

@@ -279,6 +279,31 @@ a, button {
   transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ─── Section anchors & motion preferences ─── */
+section[id] {
+  scroll-margin-top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .particle,
+  .star-particle,
+  .shooting-star {
+    display: none !important;
+  }
+}
+
 /* ─── CV print styles ─── */
 @media print {
   @page {
@@ -292,6 +317,17 @@ a, button {
 
   .no-print {
     display: none !important;
+  }
+
+  #root > *:not(#cv-print) {
+    display: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 
   #cv-print {

@@ -1,10 +1,30 @@
 import { profile } from '../data/profile.ts'
 
-export function Hero({ onShowCv }: { onShowCv: () => void }) {
+export function Hero({
+  onShowCv,
+  avatarUrl,
+}: {
+  onShowCv: () => void
+  avatarUrl?: string | null
+}) {
   const intro = profile.summary.split('\n\n')[0]
 
   return (
     <section id="inicio" className="mb-12">
+      {avatarUrl && (
+        <div
+          className="mb-4 w-16 h-16 rounded-full p-[2px]"
+          style={{ background: 'linear-gradient(135deg,#a78bfa,#f472b6,#fb923c)' }}
+        >
+          <img
+            src={avatarUrl}
+            alt={profile.shortName}
+            className="w-full h-full rounded-full object-cover"
+            style={{ background: '#09090f' }}
+          />
+        </div>
+      )}
+
       <div
         className="inline-block text-[9px] font-bold tracking-[0.25em] uppercase mb-3 px-2.5 py-1 rounded-full"
         style={{

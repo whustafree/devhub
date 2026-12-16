@@ -4,6 +4,7 @@ import { deriveCategories, resolveActiveCategory } from './data/github-map.ts'
 import { deriveStats } from './data/stats.ts'
 import { profile } from './data/profile.ts'
 import { useSmoothMouse } from './hooks/useSmoothMouse.ts'
+import { useActiveSection } from './hooks/useActiveSection.ts'
 import { Nav } from './components/Nav.tsx'
 import { Hero } from './components/Hero.tsx'
 import { StatsGrid } from './components/StatsGrid.tsx'
@@ -98,11 +99,31 @@ function Skeleton() {
   )
 }
 
+const SECTION_IDS = [
+  'inicio',
+  'proyectos',
+  'estudios',
+  'experiencia',
+  'conocimientos',
+  'logros',
+  'contacto',
+]
+
 export default function App() {
-  const { data, status, fromCache, error, refresh } = useRepos()
+  const {
+    data,
+    profile: githubProfile,
+    status,
+    fromCache,
+    error,
+    warning,
+    refresh,
+    refreshing,
+  } = useRepos()
   const [showCv, setShowCv] = useState(false)
   const [category, setCategory] = useState('all')
   const [mounted, setMounted] = useState(false)
+  const activeSection = useActiveSection(SECTION_IDS)
 
   useEffect(() => {
     setMounted(true)
@@ -131,9 +152,12 @@ export default function App() {
         className="max-w-3xl mx-auto px-5 py-8 relative z-10"
         style={{ opacity: mounted ? 1 : 0, transition: 'opacity 0.8s ease' }}
       >
-        <Nav onShowCv={() => setShowCv(true)} />
+        <Nav onShowCv={() => setShowCv(true)} activeSection={activeSection} />
 
-        <Hero onShowCv={() => setShowCv(true)} />
+        <Hero
+          onShowCv={() => setShowCv(true)}
+          avatarUrl={githubProfile?.avatar_url}
+        />
 
         <StatsGrid
           stats={stats}
@@ -183,11 +207,18 @@ export default function App() {
               <button
                 type="button"
                 onClick={refresh}
-                className="text-[11px] text-violet-300 border border-violet-400/25 rounded-full px-3 py-1 hover:bg-violet-400/10 transition-colors cursor-pointer"
+                disabled={refreshing}
+                className="text-[11px] text-violet-300 border border-violet-400/25 rounded-full px-3 py-1 hover:bg-violet-400/10 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-default"
               >
-                Actualizar
+                {refreshing ? 'Actualizando…' : 'Actualizar'}
               </button>
             </div>
+          )}
+
+          {warning && !error && (
+            <p className="mt-4 text-[11px] text-amber-400/80 text-center">
+              {warning}
+            </p>
           )}
         </section>
 
@@ -195,7 +226,7 @@ export default function App() {
         <ExperienceSection />
         <SkillsSection />
         <AchievementsSection />
-        <ContactFooter />
+        <ContactFooter onShowCv={() => setShowCv(true)} />
       </div>
 
       <style>{`

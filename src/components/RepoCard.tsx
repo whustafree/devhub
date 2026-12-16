@@ -58,7 +58,9 @@ export function RepoCard({
       tabIndex={0}
       onClick={() => openExternal(repo.html_url)}
       onKeyDown={e => {
-        if (e.key === 'Enter') openExternal(repo.html_url)
+        if (e.key === 'Enter' && e.target === e.currentTarget) {
+          openExternal(repo.html_url)
+        }
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}

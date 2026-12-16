@@ -99,7 +99,9 @@ export function formatSize(bytes: number): string {
 }
 
 export function relativeTime(iso: string, now: number): string {
-  const diff = Math.max(0, now - Date.parse(iso))
+  const parsed = Date.parse(iso)
+  if (Number.isNaN(parsed)) return ''
+  const diff = Math.max(0, now - parsed)
   const minutes = Math.floor(diff / 60000)
   if (minutes < 60) return `hace ${minutes} min`
   const hours = Math.floor(minutes / 60)

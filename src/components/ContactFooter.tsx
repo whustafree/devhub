@@ -1,7 +1,7 @@
 import { profile } from '../data/profile.ts'
 import { SectionTitle } from './SectionTitle.tsx'
 
-export function ContactFooter() {
+export function ContactFooter({ onShowCv }: { onShowCv: () => void }) {
   const githubLabel = profile.githubUrl.replace(/^https?:\/\//, '')
 
   return (
@@ -40,6 +40,17 @@ export function ContactFooter() {
         <div className="mt-4 text-[10px] text-emerald-400/80">
           ● {profile.availability}
         </div>
+        <button
+          type="button"
+          onClick={onShowCv}
+          className="mt-4 font-black text-[11px] px-4 py-2 rounded-full border-0 cursor-pointer"
+          style={{
+            background: 'linear-gradient(100deg,#a78bfa,#f472b6 55%,#fb923c)',
+            color: '#09090f',
+          }}
+        >
+          Ver / Descargar CV
+        </button>
       </div>
 
       <footer className="text-center mt-10 pb-2">

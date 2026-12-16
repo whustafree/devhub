@@ -35,10 +35,10 @@ test('profile contiene todas las secciones con contenido', () => {
 
 test('profile no contiene datos sensibles', () => {
   const raw = JSON.stringify(profile)
-  assert.ok(!raw.includes('16.885.244-4'))
-  assert.ok(!raw.includes('Álamos de la Cruz'))
-  assert.ok(!raw.includes('06 de Noviembre'))
-  assert.ok(!/cedula|birthDate|maritalStatus|address/i.test(raw))
+  assert.ok(!/\b\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b/.test(raw))
+  assert.ok(
+    !/c[eé]dula|direcci[oó]n|nacimiento|estado\s+civil|birthDate|maritalStatus|address/i.test(raw),
+  )
 })
 
 test('profile enlaza los estudios y certificaciones reales', () => {

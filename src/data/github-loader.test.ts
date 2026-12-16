@@ -104,3 +104,18 @@ test('loader: fallo sin cache rechaza', async () => {
   const l = createLoader({ storage: mem(), fetchAll: async () => { throw new Error('sin red') } })
   await assert.rejects(() => l.load(), /sin red/)
 })
+
+test('cache: rechaza entradas malformadas', () => {
+  const s = mem()
+  s.setItem('devhub:repos:v1', JSON.stringify({ savedAt: 1000, data: [{}], profile: null }))
+  assert.equal(createCache(s, () => 1000).read(), null)
+})
+
+test('loader: propaga el warning de fetchAll', async () => {
+  const l = createLoader({
+    storage: mem(),
+    fetchAll: async () => ({ repos: [repo(1)], profile, warning: 'algunas descargas fallaron' }),
+  })
+  const r = await l.load()
+  assert.equal(r.warning, 'algunas descargas fallaron')
+})
