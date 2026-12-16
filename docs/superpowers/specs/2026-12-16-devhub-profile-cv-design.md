@@ -109,6 +109,79 @@ La web y el CV imprimible leen **solo** de `profile` (más las estadísticas der
 - Se mantienen los 15 tests existentes de mapeo/loader.
 - Verificación manual en navegador (Playwright local): secciones visibles, proyectos y descargas cargan, "Ver CV" abre y el CSS de impresión oculta la web.
 
+## Apéndice: contenido del CV (para copiar a `profile.ts`)
+
+Datos públicos permitidos:
+
+- Nombre completo: Gustavo Adolfo Soto Valenzuela · Nombre corto: Gustavo Soto
+- Ubicación: Rancagua, Chile
+- Teléfono: +56 9 5116 9169
+- Email: rbpgustavo@gmail.com
+- GitHub: https://github.com/whustafree
+- Disponibilidad: Inmediata (adaptable a turnos u horarios según requerimiento institucional)
+- Tagline: Desarrollador · Chile
+
+**Perfil profesional** (texto exacto):
+
+> Profesional proactivo y con una marcada vocación de servicio que integra competencias sólidas en el área tecnológica con formación especializada en gestión y administración sanitaria. Actualmente cursando el segundo año de la carrera Técnico en Administración en Centros de Salud en Iplacex, complementado con una certificación oficial de Google en Soporte de TI.
+>
+> Posee una trayectoria destacada en entornos de alta complejidad y exigencia dentro del sector público y de urgencias médicas (CESFAM, SAR y Hospital Regional), así como experiencia en soporte, mantenimiento y optimización de infraestructura informática. Cuenta con probada capacidad para resolver contingencias críticas bajo presión, gestionar flujos de usuarios y aplicar herramientas informáticas para la optimización y modernización de procesos institucionales.
+
+**Estudios y certificaciones:**
+
+1. Técnico en Administración en Centros de Salud — Instituto Profesional Iplacex — En curso (2° año)
+2. Certificación Profesional en Soporte de TI: Technical Support Fundamentals — Google — Expedición: Mayo 2026 — ID: 7QT6FSC3UFOK
+3. Enseñanza Media Completa — Liceo Técnico Jorge Alessandri Rodríguez
+4. Enseñanza Básica Completa — Colegio Particular Santa María
+
+**Conocimientos técnicos:**
+
+- Soporte Técnico y Hardware: Diagnóstico avanzado de fallas, mantenimiento preventivo y correctivo, ensamble, parametrización y optimización de estaciones de trabajo computacionales.
+- Sistemas Operativos: Administración y configuración de entornos Windows y distribuciones Linux (CachyOS, Pop!_OS, Linux Mint). Experiencia en compilación y despliegue de Custom ROMs basadas en Android/AOSP.
+- Desarrollo y Gestión de Software: Creación e integración de soluciones web y bases de datos empleando React, Node.js, Next.js y Supabase orientadas al control de gestión de flujos de trabajo.
+
+**Experiencia laboral — grupo "Área de Salud y Servicio Público":**
+
+- Vigilante de Turno (Instalaciones de Salud) — Corporación Municipal (CORMUN) — CESFAM y SAR 4, Rancagua — Actualidad.
+  - Control de accesos y resguardo integral de la seguridad de pacientes, personal de salud e infraestructura en dependencias de atención primaria y de urgencia.
+  - Administración y canalización de flujos de usuarios y salas de espera bajo esquema operativo de turnos rotativos (3x3).
+  - Manejo y contención de conflictos, asegurando la continuidad operativa y coordinación inmediata con la jefatura administrativa ante eventualidades.
+- Portero de Urgencia Adulto — Hospital Regional de Rancagua — Diciembre 2009 — Octubre 2011.
+  - Control estricto del perímetro de acceso y recepción de pacientes y derivaciones en el servicio de urgencias críticas.
+  - Orientación, acompañamiento y soporte inicial a usuarios y familiares directos en contextos de crisis y alta exigencia asistencial.
+  - Coordinación permanente con el equipo multidisciplinario clínico para mantener despejadas las vías de evacuación y áreas de tránsito expedito.
+- Supervisor en Terreno (Pre-Censo) — Instituto Nacional de Estadísticas (INE) — Marzo 2016 — Julio 2016.
+  - Liderazgo, monitoreo y coordinación de equipos de encuestadores desplegados en territorio.
+  - Control de calidad metodológico y verificación rigurosa de datos demográficos recolectados en campo.
+
+**Experiencia laboral — grupo "Área de Tecnología y Operaciones":**
+
+- Consultor Tecnológico — Canaima Inversiones Limitada — Enero 2017 — Junio 2017.
+  - Diagnóstico, resolución de incidencias y soporte técnico integral de hardware y software para infraestructura tecnológica corporativa.
+- Vendedor / Asesor de Soporte Técnico — PC Factory, Sucursal Rancagua — Junio 2014 — Julio 2015.
+  - Venta técnica especializada y dimensionamiento de equipamiento, servidores y ensamblado de estaciones de trabajo de alto rendimiento.
+  - Recepción técnica y evaluación inicial de fallas físicas y lógicas en equipos de computación.
+- Jefe de Operaciones — Rbp Claro Chile — Septiembre 2013 — Enero 2014.
+  - Planificación de logística operativa, asignación de cuadrillas en terreno y control de metas de productividad.
+
+**Experiencia laboral — grupo "Otras Experiencias Laborales"** (sin viñetas):
+
+- Vendedor en Terreno — Claro Chile — Julio 2022 — Septiembre 2022
+- Asistente de Laboratorio Fotográfico — Fotoplus Rancagua — Diciembre 2017 — Diciembre 2020
+- Asistente de Bodega — Coca-Cola Rancagua — Diciembre 2015 — Marzo 2016
+- Servicio de Atención al Cliente — Tienda ABCDin Rancagua — Julio 2013 — Agosto 2013
+- Jefe de Operaciones / Operario de Turno — Distribuidora Linares S.A. — Enero 2012 — Marzo 2013
+- Administrativo — Empresa Rari Cola — Abril 2009 — Junio 2009
+
+**Logros iniciales editables** (propuesta, el usuario puede cambiarlos):
+
+- 🎓 Certificación oficial de Google en Soporte de TI
+- 🏥 Trayectoria en entornos críticos de salud pública (CESFAM, SAR, Hospital Regional)
+- 👥 Liderazgo y supervisión de equipos (INE y Claro Chile)
+- 🎯 Formación dual: tecnología + administración sanitaria
+
+**Datos explícitamente excluidos de la web:** cédula de identidad, fecha de nacimiento, estado civil, dirección exacta.
+
 ## Lo que queda para el implementador
 
 - Ajustar espaciados y tamaños exactos para que se vea bien en móvil y escritorio.
