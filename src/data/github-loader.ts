@@ -26,6 +26,7 @@ export interface LoaderDeps {
   fetchAll: () => Promise<{ repos: RepoWithDownloads[]; profile: Profile }>
   storage: KeyValueStorage
   now?: () => number
+  onUpdate?: (result: LoadResult) => void
 }
 
 export function createCache(
@@ -80,8 +81,52 @@ export function createLoader(deps: LoaderDeps): { load(force?: boolean): Promise
     }
   }
 
+  function revalidateInBackground(): void {
+    if (inFlight) return
+    const cached = cache.read()
+    inFlight = deps
+      .fetchAll()
+      .then(({ repos, profile }) => {
+        const result: LoadResult = {
+          data: repos,
+          profile,
+          fromCache: false,
+          error: null,
+        }
+        cache.write({ savedAt: now(), data: repos, profile })
+        deps.onUpdate?.(result)
+        return result
+      })
+      .catch(error => {
+        const message = error instanceof Error ? error.message : String(error)
+        const result: LoadResult = {
+          data: cached?.data ?? [],
+          profile: cached?.profile ?? null,
+          fromCache: true,
+          error: message,
+        }
+        deps.onUpdate?.(result)
+        return result
+      })
+      .finally(() => {
+        inFlight = null
+      })
+  }
+
   return {
     load(force = false) {
+      if (!force) {
+        const cached = cache.read()
+        if (cached) {
+          revalidateInBackground()
+          return Promise.resolve({
+            data: cached.data,
+            profile: cached.profile,
+            fromCache: true,
+            error: null,
+          })
+        }
+      }
       if (!inFlight) {
         inFlight = run(force).finally(() => {
           inFlight = null

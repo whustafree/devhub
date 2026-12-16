@@ -71,11 +71,23 @@ export function useRepos(): ReposState {
     fromCache: false,
     error: null,
   })
+  const apply = (result: LoadResult) => {
+    setState({
+      data: result.data,
+      profile: result.profile,
+      status: 'ready',
+      fromCache: result.fromCache,
+      error: result.error,
+    })
+  }
+  const applyRef = useRef(apply)
+  applyRef.current = apply
   const loaderRef = useRef<ReturnType<typeof createLoader> | null>(null)
   if (!loaderRef.current) {
     loaderRef.current = createLoader({
       fetchAll: fetchAllFromGitHub,
       storage: localStorage,
+      onUpdate: result => applyRef.current(result),
     })
   }
   const lastRefresh = useRef(0)

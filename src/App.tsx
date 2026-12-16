@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRepos } from './data/github.ts'
-import { deriveCategories } from './data/github-map.ts'
+import { deriveCategories, resolveActiveCategory } from './data/github-map.ts'
 import { useSmoothMouse } from './hooks/useSmoothMouse.ts'
 import { Header } from './components/Header.tsx'
 import { FilterBar } from './components/FilterBar.tsx'
@@ -114,12 +114,13 @@ export default function App() {
   }, [])
 
   const categories = deriveCategories(data)
+  const active = resolveActiveCategory(categories, category)
   const filtered =
-    category === 'downloads'
+    active === 'downloads'
       ? data.filter(repo => repo.downloads.length > 0)
-      : category === 'all'
+      : active === 'all'
         ? data
-        : data.filter(repo => repo.language === category)
+        : data.filter(repo => repo.language === active)
 
   return (
     <div className="animated-bg min-h-dvh safe-top safe-bottom overflow-x-hidden relative">
@@ -136,12 +137,18 @@ export default function App() {
 
         {data.length > 0 && (
           <>
-            <FilterBar categories={categories} active={category} onChange={setCategory} />
-            <div className="space-y-3">
-              {filtered.map((repo, i) => (
-                <RepoCard key={repo.id} repo={repo} index={i} mounted={mounted} />
-              ))}
-            </div>
+            <FilterBar categories={categories} active={active} onChange={setCategory} />
+            {filtered.length > 0 ? (
+              <div className="space-y-3">
+                {filtered.map((repo, i) => (
+                  <RepoCard key={repo.id} repo={repo} index={i} mounted={mounted} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-center text-sm text-slate-500 py-8">
+                No hay repositorios para este filtro.
+              </p>
+            )}
           </>
         )}
 
@@ -153,10 +160,10 @@ export default function App() {
 
         {(error || fromCache) && (
           <div className="mt-5 flex flex-col items-center gap-2">
-            <p className="text-[11px] text-amber-400/70 text-center">
+            <p className="text-[11px] text-center text-slate-500">
               {error
                 ? `No se pudo actualizar: ${error}. Mostrando datos guardados.`
-                : 'Mostrando datos guardados (sin conexión con GitHub).'}
+                : 'Datos guardados · actualizando en segundo plano…'}
             </p>
             <button
               type="button"

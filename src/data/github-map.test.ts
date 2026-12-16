@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { getDownloadKind, mapDownloads, mapRepo, mergeReposWithDownloads, formatSize, relativeTime, languageColor, deriveCategories } from './github-map.ts'
+import { getDownloadKind, mapDownloads, mapRepo, mergeReposWithDownloads, formatSize, relativeTime, languageColor, deriveCategories, resolveActiveCategory } from './github-map.ts'
 
 test('getDownloadKind reconoce extensiones y descarta version files', () => {
   assert.equal(getDownloadKind('Glucora.apk'), 'apk')
@@ -57,4 +57,10 @@ test('languageColor y deriveCategories', () => {
     { ...base, id: 3, language: 'Kotlin', downloads: [{ name: 'a.apk', size: 1, browser_download_url: 'u', kind: 'apk' as const }] },
   ]
   assert.deepEqual(deriveCategories(repos), ['all', 'downloads', 'Kotlin', 'TypeScript'])
+})
+
+test('resolveActiveCategory descarta filtros que ya no existen', () => {
+  assert.equal(resolveActiveCategory(['all', 'downloads', 'Kotlin'], 'Kotlin'), 'Kotlin')
+  assert.equal(resolveActiveCategory(['all', 'downloads'], 'TypeScript'), 'all')
+  assert.equal(resolveActiveCategory(['all', 'downloads'], 'downloads'), 'downloads')
 })

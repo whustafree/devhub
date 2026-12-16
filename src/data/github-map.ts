@@ -129,3 +129,7 @@ export function deriveCategories(repos: RepoWithDownloads[]): string[] {
     ...Array.from(languages).sort((a, b) => a.localeCompare(b)),
   ]
 }
+
+export function resolveActiveCategory(categories: string[], active: string): string {
+  return categories.includes(active) ? active : 'all'
+}

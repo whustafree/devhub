@@ -30,12 +30,48 @@ test('loader: primera carga llama fetch y escribe cache', async () => {
   assert.equal(createCache(s, () => 1000).read()?.data.length, 2)
 })
 
-test('loader: segunda carga dentro de TTL no llama fetch', async () => {
+test('loader: cache hit responde al instante y revalida en segundo plano', async () => {
   let n = 0
+  const updates: Array<{ data: Array<{ name: string }>; error: string | null }> = []
   const s = mem()
-  const l = createLoader({ storage: s, fetchAll: async () => { n++; return { repos: [repo(1)], profile } } })
-  await l.load(); const r = await l.load()
-  assert.equal(n, 1); assert.equal(r.fromCache, true)
+  const l = createLoader({
+    storage: s,
+    fetchAll: async () => { n++; return { repos: [repo(n)], profile } },
+    onUpdate: r => updates.push(r),
+  })
+  const first = await l.load()
+  assert.equal(n, 1); assert.equal(first.data.length, 1)
+  const second = await l.load()
+  assert.equal(second.fromCache, true)
+  assert.deepEqual(second.data.map(r => r.name), ['r1'])
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(n, 2)
+  assert.equal(updates.length, 1)
+  assert.equal(updates[0].data[0].name, 'r2')
+  assert.equal(updates[0].error, null)
+})
+
+test('loader: fallo en revalidación conserva cache y avisa', async () => {
+  let fail = false
+  const updates: Array<{ data: Array<{ name: string }>; error: string | null }> = []
+  const s = mem()
+  const l = createLoader({
+    storage: s,
+    fetchAll: async () => {
+      if (fail) throw new Error('429')
+      return { repos: [repo(1)], profile }
+    },
+    onUpdate: r => updates.push(r),
+  })
+  await l.load()
+  fail = true
+  const cached = await l.load()
+  assert.equal(cached.fromCache, true)
+  assert.equal(cached.error, null)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(updates.length, 1)
+  assert.deepEqual(updates[0].data.map(r => r.name), ['r1'])
+  assert.match(updates[0].error ?? '', /429/)
 })
 
 test('loader: force y expiración llaman fetch', async () => {
